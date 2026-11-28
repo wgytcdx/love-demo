@@ -1,235 +1,934 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
-    <title>Ifree</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>致最特别的你 · Love Tree</title>
     <style>
-        body{margin:0;padding:0;background:#ffe;font-size:14px;font-family:'微软雅黑','宋体',sans-serif;color:#231F20;overflow:auto}
-        a {color:#000;font-size:14px;}
-        #main{width:100%;}
-        #wrap{position:relative;margin:0 auto;width:1100px;height:680px;margin-top:10px;}
-        #text{width:400px;height:425px;left:60px;top:80px;position:absolute;}
-        #code{display:none;font-size:16px;}
-        #clock-box {position:absolute;left:60px;top:550px;font-size:28px;display:none;}
-        #clock-box a {font-size:28px;text-decoration:none;}
-        #clock{margin-left:48px;}
-        #clock .digit {font-size:64px;}
-        #canvas{margin:0 auto;width:1100px;height:680px;}
-        #error{margin:0 auto;text-align:center;margin-top:60px;display:none;}
-        .hand{cursor:pointer;}
-        .say{margin-left:5px;}
-        .space{margin-right:150px;}
+        :root {
+            --love-bg: radial-gradient(circle at 70% 35%, #FFFDF9 0%, #FDF4EB 58%, #F7E8DC 100%);
+            --love-surface: rgba(255, 252, 248, 0.78);
+            --love-surface-strong: rgba(255, 255, 255, 0.86);
+            --love-border: rgba(200, 62, 82, 0.16);
+            --love-ink: #3A2B2C;
+            --love-ink-muted: #7D6366;
+            --love-accent: #C83E52;
+            --love-accent-hover: #A92E42;
+            --love-trunk: #5E4339;
+            --love-shadow: 0 12px 32px rgba(92, 64, 51, 0.08);
+            --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", "Songti SC", "Noto Serif SC", serif;
+            --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
 
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100%;
+            background: var(--love-bg);
+            color: var(--love-ink);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a {
+            color: var(--love-accent);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        #main {
+            min-height: 100vh;
+            min-height: 100dvh;
+            width: 100%;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            padding-bottom: max(24px, env(safe-area-inset-bottom));
+        }
+
+        #error {
+            display: none;
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 20px 24px;
+            background: var(--love-surface-strong);
+            border: 1px solid var(--love-border);
+            border-radius: 12px;
+            text-align: center;
+            line-height: 1.7;
+            box-shadow: var(--love-shadow);
+        }
+
+        #wrap {
+            position: relative;
+            width: min(94vw, 1120px);
+            aspect-ratio: 1100 / 680;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .stage-controls {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(92, 64, 51, 0.16);
+            background: var(--love-surface-strong);
+            color: var(--love-ink);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: 0 4px 12px rgba(92, 64, 51, 0.06);
+            transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+        }
+
+        .control-btn:hover {
+            background: #ffffff;
+            border-color: var(--love-accent);
+            color: var(--love-accent);
+        }
+
+        .control-btn:active {
+            transform: translateY(1px);
+        }
+
+        .control-btn:focus-visible,
+        .seed-trigger:focus-visible {
+            outline: 2px solid var(--love-accent);
+            outline-offset: 2px;
+        }
+
+        .control-btn.is-active {
+            background: var(--love-accent);
+            border-color: var(--love-accent);
+            color: #ffffff;
+        }
+
+        .control-btn[hidden] {
+            display: none;
+        }
+
+        .stage-canvas-box {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hand {
+            cursor: pointer;
+        }
+
+        /* 首屏种子可访问交互热区与脉冲提示 */
+        .seed-trigger {
+            position: absolute;
+            left: 48.18%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            width: 104px;
+            height: 104px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .seed-trigger::before {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            border: 2px solid rgba(200, 62, 82, 0.36);
+            animation: seedPulse 2.2s ease-out infinite;
+        }
+
+        .seed-trigger:hover .seed-hint {
+            background: var(--love-accent);
+            color: #ffffff;
+            border-color: var(--love-accent);
+        }
+
+        .seed-hint {
+            position: absolute;
+            top: calc(100% - 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: var(--love-surface-strong);
+            border: 1px solid var(--love-border);
+            color: var(--love-accent);
+            font-size: 13px;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            box-shadow: 0 6px 20px rgba(200, 62, 82, 0.14);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .seed-trigger.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes seedPulse {
+            0% {
+                transform: scale(0.85);
+                opacity: 0.75;
+            }
+            100% {
+                transform: scale(1.42);
+                opacity: 0;
+            }
+        }
+
+        /* 左侧叙事列：情书信笺 + 纪念计时器 */
+        .story-column {
+            position: absolute;
+            left: 4.5%;
+            top: 4.5%;
+            bottom: 6%;
+            width: 42%;
+            max-width: 452px;
+            z-index: 4;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            pointer-events: none;
+        }
+
+        #text {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: none;
+            pointer-events: auto;
+            background: var(--love-surface);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--love-border);
+            border-radius: 16px;
+            padding: 18px 22px;
+            box-shadow: var(--love-shadow);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(200, 62, 82, 0.25) transparent;
+        }
+
+        #code {
+            display: none;
+            font-family: var(--font-serif);
+            font-size: clamp(13.5px, 1.12vw, 14.8px);
+            line-height: 1.62;
+            letter-spacing: 0.012em;
+            color: var(--love-ink);
+        }
+
+        #code .say {
+            margin: 0 0 8px;
+        }
+
+        #code .say:last-child {
+            margin-bottom: 0;
+        }
+
+        #code .signature {
+            margin-top: 10px;
+            text-align: right;
+            font-style: italic;
+            font-size: 13.5px;
+            color: var(--love-ink-muted);
+        }
+
+        #code.is-typing::after {
+            content: "";
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            margin-left: 3px;
+            vertical-align: -0.15em;
+            background: var(--love-accent);
+            animation: blinkCaret 0.9s steps(1, end) infinite;
+        }
+
+        @keyframes blinkCaret {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        #clock-box {
+            flex: 0 0 auto;
+            display: none;
+            pointer-events: auto;
+            background: var(--love-surface);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid var(--love-border);
+            border-radius: 16px;
+            padding: 14px 18px 16px;
+            box-shadow: var(--love-shadow);
+        }
+
+        .clock-header {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+            font-size: 14px;
+            color: var(--love-ink-muted);
+        }
+
+        .couple-name {
+            color: var(--love-ink);
+            font-weight: 600;
+        }
+
+        .couple-heart {
+            color: var(--love-accent);
+            font-size: 13px;
+        }
+
+        #clock {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .time-unit {
+            background: var(--love-surface-strong);
+            border: 1px solid var(--love-border);
+            border-radius: 10px;
+            padding: 8px 6px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+        }
+
+        .time-unit .digit {
+            font-family: var(--font-sans);
+            font-size: clamp(20px, 2.1vw, 27px);
+            font-weight: 700;
+            line-height: 1.15;
+            color: var(--love-accent);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .time-unit .unit {
+            font-size: 12px;
+            color: var(--love-ink-muted);
+        }
+
+        /* 响应式：平板与手机切换为上树下文单列流 */
+        @media (max-width: 960px) {
+            #main {
+                display: block;
+                padding: 16px 16px max(24px, env(safe-area-inset-bottom));
+            }
+
+            #wrap {
+                width: 100%;
+                max-width: 640px;
+                margin: 0 auto;
+                aspect-ratio: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                overflow: visible;
+                border-radius: 0;
+            }
+
+            .stage-controls {
+                position: sticky;
+                top: 10px;
+                right: auto;
+                justify-content: flex-end;
+                width: 100%;
+            }
+
+            .control-btn {
+                min-height: 40px;
+                padding: 0 14px;
+            }
+
+            .stage-canvas-box {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1 / 1;
+                max-height: 520px;
+                margin: 0 auto;
+            }
+
+            .seed-trigger {
+                left: 50%;
+                top: 50%;
+            }
+
+            .story-column {
+                position: static;
+                width: 100%;
+                max-width: none;
+                gap: 16px;
+                pointer-events: auto;
+            }
+
+            #text {
+                flex: none;
+                overflow: visible;
+                padding: 20px;
+            }
+
+            #code {
+                font-size: 15px;
+                line-height: 1.82;
+            }
+        }
+
+        @media (max-width: 420px) {
+            #main {
+                padding: 12px 12px max(20px, env(safe-area-inset-bottom));
+            }
+
+            .control-btn {
+                height: 38px;
+                padding: 0 12px;
+                font-size: 12px;
+            }
+
+            #text {
+                padding: 18px 16px;
+            }
+
+            #clock {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .time-unit .digit {
+                font-size: 22px;
+            }
+        }
     </style>
-    <script type="text/javascript" src="js/jquery-3.1.0.min.js"></script>
-    <script type="text/javascript" src="js/jscex.min.js"></script>
-    <script type="text/javascript" src="js/parser.js"></script>
-    <script type="text/javascript" src="js/jit.js"></script>
-    <script type="text/javascript" src="js/builderbase.js"></script>
-    <script type="text/javascript" src="js/async.js"></script>
-    <script type="text/javascript" src="js/powerpack.js"></script>
-    <script type="text/javascript" src="js/function.js" charset="utf-8"></script>
-    <script type="text/javascript" src="js/love.js" charset="utf-8"></script>
-
+    <script src="js/jquery-3.1.0.min.js"></script>
+    <script src="js/function.js" charset="utf-8"></script>
+    <script src="js/love.js" charset="utf-8"></script>
 </head>
 <body>
 <div id="main">
-    <div id="error">亲，您使用的浏览器无法支持即将显示的内容，请换成谷歌(<a href="http://www.google.cn/chrome/intl/zh-CN/landing_chrome.html?hl=zh-CN&brand=CHMI">Chrome</a>)或者火狐(<a href="http://firefox.com.cn/download/">Firefox</a>)浏览器哟~</div>
+    <div id="error">亲，您使用的浏览器无法支持即将显示的内容，请换成最新版 <a href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer">Chrome</a> 或 <a href="https://www.mozilla.org/firefox/" target="_blank" rel="noopener noreferrer">Firefox</a> 浏览器哟~</div>
+
     <div id="wrap">
-        <div id="text">
-            <div id="code">
+        <div class="stage-controls" aria-label="动画控制">
+            <button type="button" id="btn-skip" class="control-btn" hidden>跳过打字</button>
+            <button type="button" id="btn-replay" class="control-btn" hidden>重播</button>
+            <button type="button" id="btn-music" class="control-btn" aria-pressed="false">轻音乐</button>
+        </div>
 
-                <span class="say">Within you I lose myself, without you I find myself wanting to be lost again.</span>
-                <br>
-                <span class="say">Love is a chord in life, not a solo.</span><br>
-                <br>
-                <span class="say">Those days when we were together appear in my mind time after time,because they were so joyful, happy, blest, disappointing, sad and painful. I miss you ,and miss you so mach.</span><br>
-                <span class="say">Never stop smiling, not even when you're sad, some man fall in love with your smile.</span><br>
-                <br>
-                <span class="say">Don't cry because it is over, smile because it happened.</span><br>
-                <br>
-                <span class="say">Love triumphs over everthing.Love has no age, no limit and no death.</span><br>
-                <br>
-                <span class="say">I love you not because of who you are, but because of who I am when I am with you.</span><br>
-                <br>
-                <span class="say">Coffee is lonely without cups. I am lonely without you.</span><br>
+        <div class="stage-canvas-box">
+            <canvas id="canvas" width="1100" height="680"></canvas>
+            <button type="button" id="seed-trigger" class="seed-trigger" aria-label="轻点红心种子开启表白动画">
+                <span class="seed-hint">轻点这颗种子，开启我们的故事</span>
+            </button>
+        </div>
 
-                <br>
-                <span class="say"><span class="space"></span> -- Yours, Mr. Wang</span>
+        <div class="story-column">
+            <div id="text">
+                <div id="code">
+                    <p class="say">Within you I lose myself, without you I find myself wanting to be lost again.</p>
+                    <p class="say">Love is a chord in life, not a solo.</p>
+                    <p class="say">Those days when we were together appear in my mind time after time, because they were so joyful, happy, blest, disappointing, sad and painful. I miss you, and miss you so much.</p>
+                    <p class="say">Never stop smiling, not even when you're sad, someone may fall in love with your smile.</p>
+                    <p class="say">Don't cry because it is over, smile because it happened.</p>
+                    <p class="say">Love triumphs over everything. Love has no age, no limit and no death.</p>
+                    <p class="say">I love you not because of who you are, but because of who I am when I am with you.</p>
+                    <p class="say">Coffee is lonely without cups. I am lonely without you.</p>
+                    <p class="say signature">-- Yours, Mr. Wang</p>
+                </div>
+            </div>
+
+            <div id="clock-box">
+                <div class="clock-header">
+                    <strong class="couple-name">@天</strong>
+                    <span class="couple-heart" aria-hidden="true">♥</span>
+                    <strong class="couple-name">@爽</strong>
+                    <span>在一起的第</span>
+                </div>
+                <div id="clock" aria-live="off"></div>
             </div>
         </div>
-        <div id="clock-box">
-            <a href="#" target="_blank">@天</a> 与
-            <a href="#" target="_blank">@爽</a> 在一起的
-            <div id="clock"></div>
-        </div>
-        <canvas id="canvas" width="1100" height="680"></canvas>
     </div>
-    <audio src="love.mp3" autoplay="autoplay"></audio>
 </div>
 
 <script>
-</script>
-
-<script>
-    (function(){
-        var canvas = $('#canvas');
-
-        if (!canvas[0].getContext) {
+    (function() {
+        var canvasEl = document.getElementById('canvas');
+        if (!canvasEl || !canvasEl.getContext) {
             $("#error").show();
-            return false;
+            $("#wrap").hide();
+            return;
         }
 
-        var width = canvas.width();
-        var height = canvas.height();
+        var $canvas = $(canvasEl);
+        var $seedTrigger = $('#seed-trigger');
+        var $textCard = $('#text');
+        var $code = $('#code');
+        var $clockBox = $('#clock-box');
+        var $btnSkip = $('#btn-skip');
+        var $btnReplay = $('#btn-replay');
+        var $btnMusic = $('#btn-music');
 
-        canvas.attr("width", width);
-        canvas.attr("height", height);
+        var DESKTOP_WIDTH = 1100;
+        var DESKTOP_HEIGHT = 680;
+        var MOBILE_WIDTH = 680;
+        var MOBILE_HEIGHT = 680;
+        var MOBILE_OFFSET_X = 210;
 
-        var opts = {
-            seed: {
-                x: width / 2 - 20,
-                color: "rgb(190, 26, 37)",
-                scale: 2
-            },
-            branch: [
-                [535, 680, 570, 250, 500, 200, 30, 100, [
-                    [540, 500, 455, 417, 340, 400, 13, 100, [
-                        [450, 435, 434, 430, 394, 395, 2, 40]
-                    ]],
-                    [550, 445, 600, 356, 680, 345, 12, 100, [
-                        [578, 400, 648, 409, 661, 426, 3, 80]
-                    ]],
-                    [539, 281, 537, 248, 534, 217, 3, 40],
-                    [546, 397, 413, 247, 328, 244, 9, 80, [
-                        [427, 286, 383, 253, 371, 205, 2, 40],
-                        [498, 345, 435, 315, 395, 330, 4, 60]
-                    ]],
-                    [546, 357, 608, 252, 678, 221, 6, 100, [
-                        [590, 293, 646, 277, 648, 271, 2, 80]
+        // 纪念日起点：沿用原代码 setFullYear(2017, 8, 23)（JS 月份从 0 计，8 表示 9 月 23 日；如确为 8 月 23 日可改为 7）
+        var together = new Date();
+        together.setFullYear(2017, 8, 23);
+        together.setHours(19, 13, 0, 0);
+
+        var currentRunId = 0;
+        var clockTimer = null;
+        var currentTree = null;
+        var currentStage = 'idle'; // idle | animating | settled
+        var isMobileMode = window.innerWidth <= 960;
+        var seedHovered = false;
+        var seedResolve = null;
+
+        // 轻量 Web Audio 音乐盒（无需外部 love.mp3，避免 404 且满足用户手势播放策略）
+        var musicController = (function() {
+            var audioCtx = null;
+            var timer = null;
+            var playing = false;
+            var noteIndex = 0;
+            var melody = [523.25, 659.25, 783.99, 659.25, 587.33, 659.25, 440.0, 523.25,
+                          392.0, 523.25, 659.25, 783.99, 880.0, 783.99, 659.25, 587.33];
+
+            function playTone(freq) {
+                if (!audioCtx || audioCtx.state !== 'running') {
+                    return;
+                }
+                var now = audioCtx.currentTime;
+                var osc = audioCtx.createOscillator();
+                var gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.045, now + 0.04);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 1.2);
+            }
+
+            function start() {
+                var AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) {
+                    return false;
+                }
+                if (!audioCtx) {
+                    audioCtx = new AudioCtx();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                if (playing) {
+                    return true;
+                }
+                playing = true;
+                playTone(melody[noteIndex % melody.length]);
+                noteIndex++;
+                timer = setInterval(function() {
+                    if (!document.hidden && playing) {
+                        playTone(melody[noteIndex % melody.length]);
+                        noteIndex++;
+                    }
+                }, 760);
+                return true;
+            }
+
+            function stop() {
+                playing = false;
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+            }
+
+            return {
+                toggle: function() {
+                    if (playing) {
+                        stop();
+                        return false;
+                    }
+                    return start();
+                },
+                isPlaying: function() {
+                    return playing;
+                }
+            };
+        })();
+
+        function getLayoutMetrics() {
+            var mobile = window.innerWidth <= 960;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            return {
+                mobile: mobile,
+                dpr: dpr,
+                viewWidth: mobile ? MOBILE_WIDTH : DESKTOP_WIDTH,
+                viewHeight: mobile ? MOBILE_HEIGHT : DESKTOP_HEIGHT,
+                offsetX: mobile ? MOBILE_OFFSET_X : 0
+            };
+        }
+
+        function configureCanvas(metrics) {
+            canvasEl.width = Math.round(metrics.viewWidth * metrics.dpr);
+            canvasEl.height = Math.round(metrics.viewHeight * metrics.dpr);
+        }
+
+        function createTreeOpts(metrics) {
+            return {
+                dpr: metrics.dpr,
+                offsetX: metrics.offsetX,
+                offsetY: 0,
+                seed: {
+                    x: metrics.mobile ? 550 : (DESKTOP_WIDTH / 2 - 20),
+                    y: DESKTOP_HEIGHT / 2,
+                    color: '#C83E52',
+                    scale: 2,
+                    hitRadius: 56,
+                    showText: false
+                },
+                branch: [
+                    [535, 680, 570, 250, 500, 200, 30, 100, [
+                        [540, 500, 455, 417, 340, 400, 13, 100, [
+                            [450, 435, 434, 430, 394, 395, 2, 40]
+                        ]],
+                        [550, 445, 600, 356, 680, 345, 12, 100, [
+                            [578, 400, 648, 409, 661, 426, 3, 80]
+                        ]],
+                        [539, 281, 537, 248, 534, 217, 3, 40],
+                        [546, 397, 413, 247, 328, 244, 9, 80, [
+                            [427, 286, 383, 253, 371, 205, 2, 40],
+                            [498, 345, 435, 315, 395, 330, 4, 60]
+                        ]],
+                        [546, 357, 608, 252, 678, 221, 6, 100, [
+                            [590, 293, 646, 277, 648, 271, 2, 80]
+                        ]]
                     ]]
-                ]]
-            ],
-            bloom: {
-                num: 700,
-                width: 1080,
-                height: 650,
-            },
-            footer: {
-                width: 1200,
-                height: 5,
-                speed: 10,
-            }
+                ],
+                bloom: {
+                    num: 700,
+                    width: 1080,
+                    height: 650
+                },
+                footer: {
+                    width: metrics.mobile ? 620 : 1200,
+                    height: 5,
+                    speed: 10
+                }
+            };
         }
 
-        var tree = new Tree(canvas[0], width, height, opts);
-        var seed = tree.seed;
-        var foot = tree.footer;
-        var hold = 1;
+        function nextFrame(runId, minIntervalMs) {
+            return new Promise(function(resolve) {
+                var start = performance.now();
+                function step(now) {
+                    if (runId !== currentRunId) {
+                        resolve(false);
+                        return;
+                    }
+                    if (document.hidden || (minIntervalMs > 0 && (now - start) < minIntervalMs)) {
+                        requestAnimationFrame(step);
+                        return;
+                    }
+                    resolve(true);
+                }
+                requestAnimationFrame(step);
+            });
+        }
 
-        canvas.click(function(e) {
-            var offset = canvas.offset(), x, y;
-            x = e.pageX - offset.left;
-            y = e.pageY - offset.top;
-            if (seed.hover(x, y)) {
-                hold = 0;
-                canvas.unbind("click");
-                canvas.unbind("mousemove");
-                canvas.removeClass('hand');
-            }
-        }).mousemove(function(e){
-            var offset = canvas.offset(), x, y;
-            x = e.pageX - offset.left;
-            y = e.pageY - offset.top;
-            canvas.toggleClass('hand', seed.hover(x, y));
-        });
+        function getLogicalPoint(e, metrics) {
+            var rect = canvasEl.getBoundingClientRect();
+            var clientX = e.clientX !== undefined ? e.clientX : (e.touches && e.touches[0] ? e.touches[0].clientX : 0);
+            var clientY = e.clientY !== undefined ? e.clientY : (e.touches && e.touches[0] ? e.touches[0].clientY : 0);
+            var relX = (clientX - rect.left) / (rect.width || 1);
+            var relY = (clientY - rect.top) / (rect.height || 1);
+            return {
+                x: relX * metrics.viewWidth + metrics.offsetX,
+                y: relY * metrics.viewHeight
+            };
+        }
 
-        var seedAnimate = eval(Jscex.compile("async", function () {
-            seed.draw();
-            while (hold) {
-                $await(Jscex.Async.sleep(10));
+        function triggerSeedStart() {
+            if (currentStage !== 'idle' || !seedResolve) {
+                return;
             }
+            var resolveFn = seedResolve;
+            seedResolve = null;
+            $seedTrigger.addClass('is-hidden');
+            $canvas.removeClass('hand');
+            resolveFn();
+        }
+
+        function startClock() {
+            if (clockTimer) {
+                clearInterval(clockTimer);
+            }
+            timeElapse(together);
+            clockTimer = setInterval(function() {
+                if (!document.hidden) {
+                    timeElapse(together);
+                }
+            }, 1000);
+        }
+
+        function revealStory(runId) {
+            if (runId !== currentRunId) {
+                return;
+            }
+            $textCard.fadeIn(400);
+            $code.show().typewriter({
+                speed: 55,
+                onComplete: function() {
+                    if (runId === currentRunId) {
+                        $btnSkip.prop('hidden', true);
+                    }
+                }
+            });
+            $btnSkip.prop('hidden', false);
+            $clockBox.fadeIn(500);
+            startClock();
+        }
+
+        async function runSequence() {
+            currentRunId++;
+            var runId = currentRunId;
+            currentStage = 'idle';
+            seedHovered = false;
+            seedResolve = null;
+
+            if (clockTimer) {
+                clearInterval(clockTimer);
+                clockTimer = null;
+            }
+            $code.typewriter('stop');
+            $textCard.hide();
+            $code.hide();
+            $clockBox.hide();
+            $btnSkip.prop('hidden', true);
+            $btnReplay.prop('hidden', true);
+            $seedTrigger.removeClass('is-hidden');
+
+            var metrics = getLayoutMetrics();
+            isMobileMode = metrics.mobile;
+            configureCanvas(metrics);
+
+            var tree = new Tree(canvasEl, DESKTOP_WIDTH, DESKTOP_HEIGHT, createTreeOpts(metrics));
+            tree.clearAll();
+            currentTree = tree;
+
+            var seed = tree.seed;
+            var foot = tree.footer;
+
+            // 定位种子交互热区到逻辑坐标比例处
+            var seedPercentX = ((seed.heart.point.x - metrics.offsetX) / metrics.viewWidth) * 100;
+            var seedPercentY = (seed.heart.point.y / metrics.viewHeight) * 100;
+            $seedTrigger.css({
+                left: seedPercentX.toFixed(2) + '%',
+                top: seedPercentY.toFixed(2) + '%'
+            });
+
+            // 待触发阶段：轻呼吸红心种子
+            var waitPromise = new Promise(function(resolve) {
+                seedResolve = resolve;
+            });
+
+            var idleScale = 1;
+            var breathing = true;
+            (function renderIdleSeed() {
+                if (runId !== currentRunId || !breathing) {
+                    return;
+                }
+                if (!document.hidden) {
+                    var targetScale = seedHovered ? 1.1 : (1 + Math.sin(performance.now() / 420) * 0.04);
+                    idleScale += (targetScale - idleScale) * 0.16;
+                    tree.clearAll();
+                    seed.draw(idleScale);
+                }
+                requestAnimationFrame(renderIdleSeed);
+            })();
+
+            await waitPromise;
+            breathing = false;
+            if (runId !== currentRunId) {
+                return;
+            }
+
+            currentStage = 'animating';
+            $btnReplay.prop('hidden', false);
+
+            // 1. 种子缩放并落下
             while (seed.canScale()) {
-                seed.scale(0.95);
-                $await(Jscex.Async.sleep(10));
+                seed.scale(0.92);
+                if (!(await nextFrame(runId, 0))) return;
             }
             while (seed.canMove()) {
-                seed.move(0, 2);
+                seed.move(0, 6);
                 foot.draw();
-                $await(Jscex.Async.sleep(10));
+                if (!(await nextFrame(runId, 0))) return;
             }
-        }));
 
-        var growAnimate = eval(Jscex.compile("async", function () {
+            // 2. 枝干生长（每帧推进 2 步，保持 60fps 顺滑且节奏自然）
             do {
                 tree.grow();
-                $await(Jscex.Async.sleep(10));
+                if (tree.canGrow()) tree.grow();
+                if (!(await nextFrame(runId, 0))) return;
             } while (tree.canGrow());
-        }));
 
-        var flowAnimate = eval(Jscex.compile("async", function () {
+            // 3. 心形花冠绽放
             do {
-                tree.flower(2);
-                $await(Jscex.Async.sleep(10));
+                tree.flower(6);
+                if (!(await nextFrame(runId, 0))) return;
             } while (tree.canFlower());
-        }));
 
-        var moveAnimate = eval(Jscex.compile("async", function () {
-            tree.snapshot("p1", 240, 0, 610, 680);
-            while (tree.move("p1", 500, 0)) {
+            // 4. 快照树体：桌面端右移让出左侧情书空间；移动端保持居中
+            tree.snapshot("settled", 240, 0, 610, 680);
+            if (!metrics.mobile) {
+                while (tree.move("settled", 500, 0)) {
+                    foot.draw();
+                    if (!(await nextFrame(runId, 0))) return;
+                }
                 foot.draw();
-                $await(Jscex.Async.sleep(10));
-            }
-            foot.draw();
-            tree.snapshot("p2", 500, 0, 610, 680);
-
-            // 会有闪烁不得意这样做, (＞﹏＜)
-            canvas.parent().css("background", "url(" + tree.toDataURL('image/png') + ")");
-            canvas.css("background", "#ffe");
-            $await(Jscex.Async.sleep(300));
-            canvas.css("background", "none");
-        }));
-
-        var jumpAnimate = eval(Jscex.compile("async", function () {
-            var ctx = tree.ctx;
-            while (true) {
-                tree.ctx.clearRect(0, 0, width, height);
-                tree.jump();
+            } else {
                 foot.draw();
-                $await(Jscex.Async.sleep(25));
             }
-        }));
 
-        var textAnimate = eval(Jscex.compile("async", function () {
-            var together = new Date();
-            together.setFullYear(2017, 8, 23);
-            together.setHours(19);
-            together.setMinutes(13);
-            together.setSeconds(0);
-            together.setMilliseconds(0);
+            currentStage = 'settled';
+            revealStory(runId);
 
-            $("#code").show().typewriter();
-            $("#clock-box").fadeIn(500);
-            while (true) {
-                timeElapse(together);
-                $await(Jscex.Async.sleep(1000));
+            // 5. 花瓣持续飘落循环（保留透明背景，每帧先绘制定格树体快照再叠加飘落花瓣）
+            while (runId === currentRunId) {
+                tree.clearAll();
+                tree.draw("settled");
+                foot.draw();
+                tree.jump(isMobileMode ? 0 : 520);
+                if (!(await nextFrame(runId, 24))) return;
             }
-        }));
+        }
 
-        var runAsync = eval(Jscex.compile("async", function () {
-            $await(seedAnimate());
-            $await(growAnimate());
-            $await(flowAnimate());
-            $await(moveAnimate());
+        // Canvas 与种子按钮交互事件
+        $seedTrigger
+            .on('click', function() {
+                triggerSeedStart();
+            })
+            .on('mouseenter focus', function() {
+                seedHovered = true;
+            })
+            .on('mouseleave blur', function() {
+                seedHovered = false;
+            });
 
-            textAnimate().start();
+        $canvas
+            .on('pointerdown', function(e) {
+                if (currentStage !== 'idle' || !currentTree) return;
+                var pt = getLogicalPoint(e.originalEvent || e, getLayoutMetrics());
+                if (currentTree.seed.hover(pt.x, pt.y)) {
+                    triggerSeedStart();
+                }
+            })
+            .on('pointermove', function(e) {
+                if (currentStage !== 'idle' || !currentTree) return;
+                var pt = getLogicalPoint(e.originalEvent || e, getLayoutMetrics());
+                var hit = currentTree.seed.hover(pt.x, pt.y);
+                seedHovered = hit;
+                $canvas.toggleClass('hand', hit);
+            });
 
-            $await(jumpAnimate());
-        }));
+        // 顶部轻控栏交互
+        $btnSkip.on('click', function() {
+            $code.typewriter('finish');
+            $btnSkip.prop('hidden', true);
+        });
 
-        runAsync().start();
+        $btnReplay.on('click', function() {
+            runSequence();
+        });
+
+        $btnMusic.on('click', function() {
+            var isNowPlaying = musicController.toggle();
+            $btnMusic
+                .toggleClass('is-active', isNowPlaying)
+                .attr('aria-pressed', isNowPlaying ? 'true' : 'false')
+                .text(isNowPlaying ? '暂停音乐' : '轻音乐');
+        });
+
+        // 150ms 防抖适配窗口尺寸变更，不再粗暴刷新页面
+        var resizeTimer = null;
+        $(window).on('resize', function() {
+            if (resizeTimer) {
+                clearTimeout(resizeTimer);
+            }
+            resizeTimer = setTimeout(function() {
+                var nextMetrics = getLayoutMetrics();
+                if (nextMetrics.mobile !== isMobileMode) {
+                    if (currentStage === 'settled' && currentTree && currentTree.record.settled) {
+                        isMobileMode = nextMetrics.mobile;
+                        configureCanvas(nextMetrics);
+                        currentTree.dpr = nextMetrics.dpr;
+                        currentTree.offsetX = nextMetrics.offsetX;
+                        currentTree.record.settled.point.x = nextMetrics.mobile ? 240 : 500;
+                        currentTree.applyTransform();
+                    } else if (currentStage === 'idle') {
+                        runSequence();
+                    }
+                }
+            }, 150);
+        });
+
+        runSequence();
     })();
 </script>
-
-
-
-</body></html>
+</body>
+</html>

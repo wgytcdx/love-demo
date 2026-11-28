@@ -3,8 +3,27 @@
  */
 (function(window){
 
+    var PETAL_PALETTE = [
+        '#E63956',
+        '#F06584',
+        '#F694A8',
+        '#FBC2CE',
+        '#D94E6A',
+        '#F7A88E'
+    ];
+    var TRUNK_COLOR = '#5E4339';
+    var TRUNK_SHADOW = 'rgba(94, 67, 57, 0.28)';
+
     function random(min, max) {
         return min + Math.floor(Math.random() * (max - min + 1));
+    }
+
+    function randomFloat(min, max) {
+        return min + Math.random() * (max - min);
+    }
+
+    function pickColor(palette) {
+        return palette[Math.floor(Math.random() * palette.length)];
     }
 
     function bezier(cp, t) {
@@ -17,48 +36,50 @@
     function inheart(x, y, r) {
         // x^2+(y-(x^2)^(1/3))^2 = 1
         // http://www.wolframalpha.com/input/?i=x%5E2%2B%28y-%28x%5E2%29%5E%281%2F3%29%29%5E2+%3D+1
-        var z = ((x / r) * (x / r) + (y / r) * (y / r) - 1) * ((x / r) * (x / r) + (y / r) * (y / r) - 1) * ((x / r) * (x / r) + (y / r) * (y / r) - 1) - (x / r) * (x / r) * (y / r) * (y / r) * (y / r);
+        var nx = x / r;
+        var ny = y / r;
+        var a = nx * nx + ny * ny - 1;
+        var z = a * a * a - nx * nx * ny * ny * ny;
         return z < 0;
     }
 
     Point = function(x, y) {
         this.x = x || 0;
         this.y = y || 0;
-    }
+    };
     Point.prototype = {
         clone: function() {
             return new Point(this.x, this.y);
         },
         add: function(o) {
-            p = this.clone();
+            var p = this.clone();
             p.x += o.x;
             p.y += o.y;
             return p;
         },
         sub: function(o) {
-            p = this.clone();
+            var p = this.clone();
             p.x -= o.x;
             p.y -= o.y;
             return p;
         },
         div: function(n) {
-            p = this.clone();
+            var p = this.clone();
             p.x /= n;
             p.y /= n;
             return p;
         },
         mul: function(n) {
-            p = this.clone();
+            var p = this.clone();
             p.x *= n;
             p.y *= n;
             return p;
         }
-    }
+    };
 
     Heart = function() {
         // x = 16 sin^3 t
         // y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t
-        // http://www.wolframalpha.com/input/?i=x+%3D+16+sin%5E3+t%2C+y+%3D+(13+cos+t+-+5+cos+2t+-+2+cos+3t+-+cos+4t)
         var points = [], x, y, t;
         for (var i = 10; i < 30; i += 0.2) {
             t = i / Math.PI;
@@ -68,37 +89,43 @@
         }
         this.points = points;
         this.length = points.length;
-    }
+    };
     Heart.prototype = {
         get: function(i, scale) {
             return this.points[i].mul(scale || 1);
         }
-    }
+    };
 
-    Seed = function(tree, point, scale, color) {
+    Seed = function(tree, point, scale, color, hitRadius, showText) {
         this.tree = tree;
 
-        var scale = scale || 1
-        var color = color || '#FF0000';
+        scale = scale || 1;
+        color = color || '#C83E52';
 
         this.heart = {
             point  : point,
             scale  : scale,
+            baseScale: scale,
             color  : color,
-            figure : new Heart(),
-        }
+            figure : new Heart()
+        };
 
         this.cirle = {
-            point  : point,
+            point  : point.clone(),
             scale  : scale,
             color  : color,
-            radius : 5,
-        }
-    }
+            radius : 5
+        };
+
+        this.hitRadius = hitRadius || 52;
+        this.showText = showText !== false;
+    };
     Seed.prototype = {
-        draw: function() {
-            this.drawHeart();
-            this.drawText();
+        draw: function(scaleMultiplier) {
+            this.drawHeart(scaleMultiplier);
+            if (this.showText) {
+                this.drawText();
+            }
         },
         addPosition: function(x, y) {
             this.cirle.point = this.cirle.point.add(new Point(x, y));
@@ -123,12 +150,14 @@
             this.drawHeart();
             this.setHeartScale(scale);
         },
-        drawHeart: function() {
+        drawHeart: function(scaleMultiplier) {
             var ctx = this.tree.ctx, heart = this.heart;
             var point = heart.point, color = heart.color,
-                scale = heart.scale;
+                scale = heart.scale * (scaleMultiplier || 1);
             ctx.save();
             ctx.fillStyle = color;
+            ctx.shadowColor = 'rgba(200, 62, 82, 0.28)';
+            ctx.shadowBlur = 12;
             ctx.translate(point.x, point.y);
             ctx.beginPath();
             ctx.moveTo(0, 0);
@@ -162,47 +191,49 @@
             ctx.save();
             ctx.strokeStyle = color;
             ctx.fillStyle = color;
+            ctx.lineWidth = 1.5;
             ctx.translate(point.x, point.y);
-            ctx.scale(scale, scale);
+            ctx.beginPath();
             ctx.moveTo(0, 0);
-            ctx.lineTo(15, 15);
-            ctx.lineTo(60, 15);
+            ctx.lineTo(18 * scale, 18 * scale);
+            ctx.lineTo(68 * scale, 18 * scale);
             ctx.stroke();
 
-            ctx.moveTo(0, 0);
-            ctx.scale(0.75, 0.75);
-            ctx.font = "12px 微软雅黑,Verdana"; // 字号肿么没有用? (ˉ(∞)ˉ)
-            ctx.fillText("click here", 23, 16);
+            ctx.font = '15px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+            ctx.fillText('click here', 22 * scale, 14 * scale);
             ctx.restore();
         },
         clear: function() {
             var ctx = this.tree.ctx, cirle = this.cirle;
-            var point = cirle.point, scale = cirle.scale, radius = 26;
-            var w = h = (radius * scale);
+            var point = cirle.point, scale = cirle.scale, radius = 48;
+            var w = radius * scale;
+            var h = radius * scale;
             ctx.clearRect(point.x - w, point.y - h, 4 * w, 4 * h);
         },
         hover: function(x, y) {
-            var ctx = this.tree.ctx;
-            var pixel = ctx.getImageData(x, y, 1, 1);
-            return pixel.data[3] == 255
+            var point = this.heart.point;
+            var dx = x - point.x;
+            var dy = y - point.y;
+            return (dx * dx + dy * dy) <= (this.hitRadius * this.hitRadius);
         }
-    }
+    };
 
-    Footer = function(tree, width, height, speed) {
+    Footer = function(tree, width, height, speed, color) {
         this.tree = tree;
         this.point = new Point(tree.seed.heart.point.x, tree.height - height / 2);
         this.width = width;
         this.height = height;
         this.speed = speed || 2;
+        this.color = color || TRUNK_COLOR;
         this.length = 0;
-    }
+    };
     Footer.prototype = {
         draw: function() {
             var ctx = this.tree.ctx, point = this.point;
             var len = this.length / 2;
 
             ctx.save();
-            ctx.strokeStyle = 'rgb(35, 31, 32)';
+            ctx.strokeStyle = this.color;
             ctx.lineWidth = this.height;
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
@@ -215,10 +246,10 @@
             ctx.restore();
 
             if (this.length < this.width) {
-                this.length += this.speed;
+                this.length = Math.min(this.width, this.length + this.speed);
             }
         }
-    }
+    };
 
     Tree = function(canvas, width, height, opt) {
         this.canvas = canvas;
@@ -226,6 +257,11 @@
         this.width = width;
         this.height = height;
         this.opt = opt || {};
+        this.dpr = this.opt.dpr || 1;
+        this.offsetX = this.opt.offsetX || 0;
+        this.offsetY = this.opt.offsetY || 0;
+        this.trunkColor = this.opt.trunkColor || TRUNK_COLOR;
+        this.petalPalette = this.opt.petalPalette || PETAL_PALETTE;
 
         this.record = {};
 
@@ -233,17 +269,36 @@
         this.initFooter();
         this.initBranch();
         this.initBloom();
-    }
+    };
     Tree.prototype = {
+        applyTransform: function() {
+            this.ctx.setTransform(
+                this.dpr, 0,
+                0, this.dpr,
+                -this.offsetX * this.dpr,
+                -this.offsetY * this.dpr
+            );
+        },
+
+        clearAll: function() {
+            this.ctx.save();
+            this.ctx.setTransform(1, 0, 0, 1, 0, 0);
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.restore();
+            this.applyTransform();
+        },
+
         initSeed: function() {
             var seed = this.opt.seed || {};
-            var x = seed.x || this.width / 2;
-            var y = seed.y || this.height / 2;
+            var x = seed.x !== undefined ? seed.x : this.width / 2;
+            var y = seed.y !== undefined ? seed.y : this.height / 2;
             var point = new Point(x, y);
-            var color = seed.color || '#FF0000';
+            var color = seed.color || '#C83E52';
             var scale = seed.scale || 1;
+            var hitRadius = seed.hitRadius || 52;
+            var showText = seed.showText !== false;
 
-            this.seed = new Seed(this, point, scale, color);
+            this.seed = new Seed(this, point, scale, color, hitRadius, showText);
         },
 
         initFooter: function() {
@@ -251,11 +306,12 @@
             var width = footer.width || this.width;
             var height = footer.height || 5;
             var speed = footer.speed || 2;
-            this.footer = new Footer(this, width, height, speed);
+            var color = footer.color || this.trunkColor;
+            this.footer = new Footer(this, width, height, speed, color);
         },
 
         initBranch: function() {
-            var branchs = this.opt.branch || []
+            var branchs = this.opt.branch || [];
             this.branchs = [];
             this.addBranchs(branchs);
         },
@@ -267,7 +323,7 @@
                 width = bloom.width || this.width,
                 height = bloom.height || this.height,
                 figure = this.seed.heart.figure;
-            var r = 240, x, y;
+            var r = 240;
             for (var i = 0; i < num; i++) {
                 cache.push(this.createBloom(width, height, r, figure));
             }
@@ -279,17 +335,21 @@
             return this.canvas.toDataURL(type);
         },
 
-        draw: function(k) {
+        draw: function(k, overrideX, overrideY) {
             var s = this, ctx = s.ctx;
             var rec = s.record[k];
             if (!rec) {
-                return ;
+                return;
             }
-            var point = rec.point,
-                image = rec.image;
+            var x = overrideX !== undefined ? overrideX : rec.point.x;
+            var y = overrideY !== undefined ? overrideY : rec.point.y;
 
             ctx.save();
-            ctx.putImageData(image, point.x, point.y);
+            ctx.drawImage(
+                rec.canvas,
+                0, 0, rec.canvas.width, rec.canvas.height,
+                x, y, rec.width, rec.height
+            );
             ctx.restore();
         },
 
@@ -306,7 +366,7 @@
                 p3 = new Point(b[4], b[5]);
                 r = b[6];
                 l = b[7];
-                c = b[8]
+                c = b[8];
                 s.addBranch(new Branch(s, p1, p2, p3, r, l, c));
             }
         },
@@ -316,6 +376,7 @@
             for (var i = 0; i < branchs.length; i++) {
                 if (branchs[i] === branch) {
                     branchs.splice(i, 1);
+                    break;
                 }
             }
         },
@@ -342,6 +403,7 @@
             for (var i = 0; i < blooms.length; i++) {
                 if (blooms[i] === bloom) {
                     blooms.splice(i, 1);
+                    break;
                 }
             }
         },
@@ -358,7 +420,7 @@
         },
 
         canFlower: function() {
-            return !!this.blooms.length;
+            return !!(this.blooms.length || this.bloomsCache.length);
         },
         flower: function(num) {
             var s = this, blooms = s.bloomsCache.splice(0, num);
@@ -366,20 +428,31 @@
                 s.addBloom(blooms[i]);
             }
             blooms = s.blooms;
-            for (var j = 0; j < blooms.length; j++) {
+            for (var j = blooms.length - 1; j >= 0; j--) {
                 blooms[j].flower();
             }
         },
 
         snapshot: function(k, x, y, width, height) {
-            var ctx = this.ctx;
-            var image = ctx.getImageData(x, y, width, height);
+            var dpr = this.dpr;
+            var off = document.createElement('canvas');
+            off.width = Math.max(1, Math.round(width * dpr));
+            off.height = Math.max(1, Math.round(height * dpr));
+            var offCtx = off.getContext('2d');
+
+            var sx = (x - this.offsetX) * dpr;
+            var sy = (y - this.offsetY) * dpr;
+            var sw = width * dpr;
+            var sh = height * dpr;
+
+            offCtx.drawImage(this.canvas, sx, sy, sw, sh, 0, 0, off.width, off.height);
+
             this.record[k] = {
-                image: image,
+                canvas: off,
                 point: new Point(x, y),
                 width: width,
                 height: height
-            }
+            };
         },
         setSpeed: function(k, speed) {
             this.record[k || "move"].speed = speed;
@@ -388,32 +461,32 @@
             var s = this, ctx = s.ctx;
             var rec = s.record[k || "move"];
             var point = rec.point,
-                image = rec.image,
                 speed = rec.speed || 10,
                 width = rec.width,
                 height = rec.height;
 
-            i = point.x + speed < x ? point.x + speed : x;
-            j = point.y + speed < y ? point.y + speed : y;
+            var nx = point.x + speed < x ? point.x + speed : x;
+            var ny = point.y + speed < y ? point.y + speed : y;
 
             ctx.save();
-            ctx.clearRect(point.x, point.y, width, height);
-            ctx.putImageData(image, i, j);
+            ctx.clearRect(point.x - 2, point.y - 2, width + 4, height + 4);
+            ctx.drawImage(
+                rec.canvas,
+                0, 0, rec.canvas.width, rec.canvas.height,
+                nx, ny, width, height
+            );
             ctx.restore();
 
-            rec.point = new Point(i, j);
-            rec.speed = speed * 0.95;
+            rec.point = new Point(nx, ny);
+            rec.speed = Math.max(2, speed * 0.95);
 
-            if (rec.speed < 2) {
-                rec.speed = 2;
-            }
-            return i < x || j < y;
+            return nx < x || ny < y;
         },
 
-        jump: function() {
+        jump: function(originShiftX) {
             var s = this, blooms = s.blooms;
             if (blooms.length) {
-                for (var i = 0; i < blooms.length; i++) {
+                for (var i = blooms.length - 1; i >= 0; i--) {
                     blooms[i].jump();
                 }
             }
@@ -422,13 +495,24 @@
                     width = bloom.width || this.width,
                     height = bloom.height || this.height,
                     figure = this.seed.heart.figure;
-                var r = 240, x, y;
-                for (var i = 0; i < random(1,2); i++) {
-                    blooms.push(this.createBloom(width / 2 + width, height, r, figure, null, 1, null, 1, new Point(random(-100,600), 720), random(200,300)));
+                var r = 240;
+                var shift = originShiftX !== undefined ? originShiftX : (width / 2);
+                var count = random(1, 2);
+                for (var j = 0; j < count; j++) {
+                    var targetMin = shift === 0 ? 120 : -100;
+                    var targetMax = shift === 0 ? 920 : 620;
+                    var newBloom = this.createBloom(
+                        width, height, r, figure,
+                        null, randomFloat(0.65, 0.95), null, randomFloat(0.85, 1.15),
+                        new Point(random(targetMin, targetMax), height + 60),
+                        random(180, 280)
+                    );
+                    newBloom.point.x += shift / 2;
+                    blooms.push(newBloom);
                 }
             }
         }
-    }
+    };
 
     Branch = function(tree, point1, point2, point3, radius, length, branchs) {
         this.tree = tree;
@@ -440,7 +524,7 @@
         this.len = 0;
         this.t = 1 / (this.length - 1);
         this.branchs = branchs || [];
-    }
+    };
 
     Branch.prototype = {
         grow: function() {
@@ -449,7 +533,7 @@
                 p = bezier([s.point1, s.point2, s.point3], s.len * s.t);
                 s.draw(p);
                 s.len += 1;
-                s.radius *= 0.97;
+                s.radius = Math.max(0.85, s.radius * 0.975);
             } else {
                 s.tree.removeBranch(s);
                 s.tree.addBranchs(s.branchs);
@@ -460,8 +544,8 @@
             var ctx = s.tree.ctx;
             ctx.save();
             ctx.beginPath();
-            ctx.fillStyle = 'rgb(35, 31, 32)';
-            ctx.shadowColor = 'rgb(35, 31, 32)';
+            ctx.fillStyle = s.tree.trunkColor || TRUNK_COLOR;
+            ctx.shadowColor = TRUNK_SHADOW;
             ctx.shadowBlur = 2;
             ctx.moveTo(p.x, p.y);
             ctx.arc(p.x, p.y, s.radius, 0, 2 * Math.PI);
@@ -469,20 +553,20 @@
             ctx.fill();
             ctx.restore();
         }
-    }
+    };
 
     Bloom = function(tree, point, figure, color, alpha, angle, scale, place, speed) {
         this.tree = tree;
         this.point = point;
-        this.color = color || 'rgb(255,' + random(0, 255) + ',' + random(0, 255) + ')';
-        this.alpha = alpha || random(0.3, 1);
-        this.angle = angle || random(0, 360);
+        this.color = color || pickColor(tree.petalPalette || PETAL_PALETTE);
+        this.alpha = alpha || randomFloat(0.55, 0.92);
+        this.angle = angle || randomFloat(0, Math.PI * 2);
         this.scale = scale || 0.1;
         this.place = place;
         this.speed = speed;
 
         this.figure = figure;
-    }
+    };
     Bloom.prototype = {
         setFigure: function(figure) {
             this.figure = figure;
@@ -517,16 +601,17 @@
         jump: function() {
             var s = this, height = s.tree.height;
 
-            if (s.point.x < -20 || s.point.y > height + 20) {
+            if (s.point.x < -40 || s.point.y > height + 30) {
                 s.tree.removeBloom(s);
             } else {
                 s.draw();
-                s.point = s.place.sub(s.point).div(s.speed).add(s.point);
-                s.angle += 0.05;
-                s.speed -= 1;
+                var divisor = Math.max(1, s.speed);
+                s.point = s.place.sub(s.point).div(divisor).add(s.point);
+                s.angle += 0.045;
+                s.speed = Math.max(1, s.speed - 1);
             }
         }
-    }
+    };
 
     window.random = random;
     window.bezier = bezier;

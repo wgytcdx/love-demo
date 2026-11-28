@@ -5,59 +5,101 @@
  * http://love.hackerzhou.me
  */
 
-// variables
-var $win = $(window);
-var clientWidth = $win.width();
-var clientHeight = $win.height();
-
-$(window).resize(function() {
-    var newWidth = $win.width();
-    var newHeight = $win.height();
-    if (newWidth != clientWidth && newHeight != clientHeight) {
-        location.replace(location);
-    }
-});
-
 (function($) {
-    $.fn.typewriter = function() {
+    $.fn.typewriter = function(action, options) {
+        var opts = (typeof action === 'object' && action !== null) ? action : (options || {});
+
         this.each(function() {
-            var $ele = $(this), str = $ele.html(), progress = 0;
-            $ele.html('');
-            var timer = setInterval(function() {
-                var current = str.substr(progress, 1);
-                if (current == '<') {
-                    progress = str.indexOf('>', progress) + 1;
+            var $ele = $(this);
+            var state = $ele.data('typewriterState');
+
+            if (!state) {
+                state = {
+                    fullHtml: $ele.html(),
+                    timer: null,
+                    progress: 0,
+                    done: false
+                };
+                $ele.data('typewriterState', state);
+            }
+
+            if (action === 'stop') {
+                if (state.timer) {
+                    clearInterval(state.timer);
+                    state.timer = null;
+                }
+                $ele.removeClass('is-typing');
+                return;
+            }
+
+            if (action === 'finish') {
+                if (state.timer) {
+                    clearInterval(state.timer);
+                    state.timer = null;
+                }
+                state.progress = state.fullHtml.length;
+                state.done = true;
+                $ele.html(state.fullHtml).removeClass('is-typing');
+                if (typeof state.onComplete === 'function') {
+                    state.onComplete();
+                }
+                return;
+            }
+
+            if (state.timer) {
+                clearInterval(state.timer);
+                state.timer = null;
+            }
+
+            var str = state.fullHtml;
+            var speed = opts.speed || 55;
+            state.progress = 0;
+            state.done = false;
+            state.onComplete = opts.onComplete || null;
+
+            $ele.html('').addClass('is-typing');
+
+            state.timer = setInterval(function() {
+                var current = str.substr(state.progress, 1);
+                if (current === '<') {
+                    var closeIdx = str.indexOf('>', state.progress);
+                    state.progress = closeIdx !== -1 ? closeIdx + 1 : str.length;
                 } else {
-                    progress++;
+                    state.progress++;
                 }
-                $ele.html(str.substring(0, progress) + (progress & 1 ? '_' : ''));
-                if (progress >= str.length) {
-                    clearInterval(timer);
+                $ele.html(str.substring(0, state.progress));
+                if (state.progress >= str.length) {
+                    clearInterval(state.timer);
+                    state.timer = null;
+                    state.done = true;
+                    $ele.removeClass('is-typing');
+                    if (typeof state.onComplete === 'function') {
+                        state.onComplete();
+                    }
                 }
-            }, 75);
+            }, speed);
         });
         return this;
     };
 })(jQuery);
 
-function timeElapse(date){
-    var current = Date();
-    var seconds = (Date.parse(current) - Date.parse(date)) / 1000;
-    var days = Math.floor(seconds / (3600 * 24));
-    seconds = seconds % (3600 * 24);
-    var hours = Math.floor(seconds / 3600);
-    if (hours < 10) {
-        hours = "0" + hours;
-    }
-    seconds = seconds % 3600;
-    var minutes = Math.floor(seconds / 60);
-    if (minutes < 10) {
-        minutes = "0" + minutes;
-    }
-    seconds = seconds % 60;
-    if (seconds < 10) {
-        seconds = "0" + seconds;
-    }
-    var result = "第 <span class=\"digit\">" + days + "</span> 天 <span class=\"digit\">" + hours + "</span> 小时 <span class=\"digit\">" + minutes + "</span> 分钟 <span class=\"digit\">" + seconds + "</span> 秒";
+function padZero(num) {
+    return num < 10 ? ('0' + num) : String(num);
+}
+
+function timeElapse(date) {
+    var totalSeconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    var days = Math.floor(totalSeconds / 86400);
+    var remain = totalSeconds % 86400;
+    var hours = padZero(Math.floor(remain / 3600));
+    remain = remain % 3600;
+    var minutes = padZero(Math.floor(remain / 60));
+    var seconds = padZero(remain % 60);
+
+    var result =
+        '<div class="time-unit"><span class="digit">' + days + '</span><span class="unit">天</span></div>' +
+        '<div class="time-unit"><span class="digit">' + hours + '</span><span class="unit">小时</span></div>' +
+        '<div class="time-unit"><span class="digit">' + minutes + '</span><span class="unit">分钟</span></div>' +
+        '<div class="time-unit"><span class="digit">' + seconds + '</span><span class="unit">秒</span></div>';
     $("#clock").html(result);
 }

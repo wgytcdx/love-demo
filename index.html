@@ -1,151 +1,221 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <link rel="stylesheet" href="http://apps.bdimg.com/libs/bootstrap/3.3.0/css/bootstrap.min.css"/>
-    <link rel="stylesheet" href="index.css"/>
-    <!-- 时间选择器CSS-->
-    <link href="css/bootstrap-datetimepicker.min.css" rel="stylesheet" media="screen">
-    <title>王高益的demo_6月6号</title>
-    <style>
-
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>洪号统计设置 · love-demo</title>
+    <!-- 本地时间选择器样式 -->
+    <link rel="stylesheet" href="bootstrap-datetimepicker.min.css" media="screen">
+    <link rel="stylesheet" href="index.css">
 </head>
 <body>
-<!--标题栏-->
-<header>
-    <h2>洪号统计设置</h2>
+<!-- 顶部标题栏 -->
+<header class="app-header">
+    <div class="header-inner">
+        <h1>洪号统计设置</h1>
+        <a class="header-entry-link" href="love.html">表白爱心树 · Love Tree &rarr;</a>
+    </div>
 </header>
-<!--内容部分-->
-<div class="content-total">
-    <!-- 左侧表单部分 -->
-    <div class="content">
-        <!-- 表单1-->
-        <div class="ct1">
-            <!-- 下拉菜单1-->
-            <div class="dropdown">
-                <span>模型：</span>
-                <button class="btn btn-default dropdown-toggle" type="button"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                    2005麦莎台风
-                    <span class="caret"></span>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a href="#">2005麦莎台风1</a></li>
-                    <li><a href="#">2005麦莎台风2</a></li>
-                    <li><a href="#">2005麦莎台风3</a></li>
-                    <li><a href="#">2005麦莎台风4</a></li>
-                </ul>
-            </div>
 
-            <!-- 下拉菜单2-->
-            <div class="dropdown">
-                <span>区域：</span>
-                <button class="btn btn-default dropdown-toggle" type="button"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                    2005麦莎台风
-                    <span class="caret"></span>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a href="#">2005麦莎台风1</a></li>
-                    <li><a href="#">2005麦莎台风2</a></li>
-                    <li><a href="#">2005麦莎台风3</a></li>
-                    <li><a href="#">2005麦莎台风4</a></li>
-                </ul>
-            </div>
-
-            <!-- 下拉菜单3-->
-            <div class="dropdown">
-                <span>洪号：</span>
-                <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                    2005麦莎台风
-                    <span class="caret"></span>
-                </button>
-                <ul class="dropdown-menu">
-                    <li><a href="#">2005麦莎台风1</a></li>
-                    <li><a href="#">2005麦莎台风2</a></li>
-                    <li><a href="#">2005麦莎台风3</a></li>
-                    <li><a href="#">2005麦莎台风4</a></li>
-                </ul>
-            </div>
-        </div>
-        <!-- 表单2-->
-        <div class="ct2">
-            <div>
-                <span>开始时间：</span>
-                <div class="input-group date form_datetime" data-date="2017-01-01T08:00:00Z" data-date-format="yyyy-mm-dd" data-link-field="dtp_input1">
-                    <input class="form-control" size="16" type="text" value="" readonly style="background-color: white;" placeholder="2017-03-05">
-                    <span class="input-group-addon" style=""><span class="glyphicon glyphicon-th" style="margin: 0"></span></span>
-                </div>
-            </div>
-            <div>
-                <span>结束时间：</span>
-                <div class="input-group date form_datetime" data-date="2017-01-01T08:00:00Z" data-date-format="yyyy-mm-dd" data-link-field="dtp_input1">
-                    <input class="form-control" size="16" type="text" value="" readonly style="background-color: white;" placeholder="2017-03-05">
-                    <span class="input-group-addon" style=""><span class="glyphicon glyphicon-th" style="margin: 0"></span></span>
+<!-- 主工作台内容 -->
+<main class="content-total">
+    <!-- 左侧条件与操作面板 -->
+    <aside class="content" aria-label="洪号筛选与计算控制">
+        <!-- 卡片 1：模型 / 区域 / 洪号选择 -->
+        <section class="card ct1" aria-label="基础筛选条件">
+            <div class="form-row">
+                <label class="form-label" for="modelDropdown">模型：</label>
+                <div class="dropdown" data-field="model">
+                    <button class="field-control dropdown-toggle" type="button" id="modelDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="dropdown-value">新安江模型</span>
+                        <span class="caret" aria-hidden="true"></span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="modelDropdown">
+                        <li class="is-selected"><a href="#" data-value="新安江模型">新安江模型</a></li>
+                        <li><a href="#" data-value="萨克拉门托模型">萨克拉门托模型</a></li>
+                        <li><a href="#" data-value="水箱模型">水箱模型</a></li>
+                        <li><a href="#" data-value="TOPMODEL">TOPMODEL</a></li>
+                    </ul>
                 </div>
             </div>
 
-
-            <p>时长： <span>48h</span></p>
-            <p>步长： <span>48h</span></p>
-            <p>说明： <span>降雨集中，土壤湿度大</span></p>
-
-        </div>
-        <!-- 表单3-->
-        <div class="ct3">
-            <!-- tab切换-->
-            <div class="ct3_tabBtn">
-                <div>模型常数tab</div>
-                <div>模拟计算tab</div>
+            <div class="form-row">
+                <label class="form-label" for="regionDropdown">区域：</label>
+                <div class="dropdown" data-field="region">
+                    <button class="field-control dropdown-toggle" type="button" id="regionDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="dropdown-value">太湖流域</span>
+                        <span class="caret" aria-hidden="true"></span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="regionDropdown">
+                        <li class="is-selected"><a href="#" data-value="太湖流域">太湖流域</a></li>
+                        <li><a href="#" data-value="钱塘江流域">钱塘江流域</a></li>
+                        <li><a href="#" data-value="淮河中游">淮河中游</a></li>
+                        <li><a href="#" data-value="长江下游">长江下游</a></li>
+                    </ul>
+                </div>
             </div>
-            <!-- tab内容显示-->
-            <div class="ct3_content">
-                <ul>
-                    <li>初始变量</li>
-                    <li>查询洪水</li>
-                    <li>简报查询</li>
-                    <li>相似洪水</li>
-                    <li>计算</li>
-                    <li>全部洪水计算</li>
-                </ul>
 
+            <div class="form-row">
+                <label class="form-label" for="floodDropdown">洪号：</label>
+                <div class="dropdown" data-field="flood">
+                    <button class="field-control dropdown-toggle" type="button" id="floodDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <span class="dropdown-value">2005麦莎台风</span>
+                        <span class="caret" aria-hidden="true"></span>
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="floodDropdown">
+                        <li class="is-selected"><a href="#" data-value="2005麦莎台风">2005麦莎台风</a></li>
+                        <li><a href="#" data-value="2012海葵台风">2012海葵台风</a></li>
+                        <li><a href="#" data-value="2016尼伯特台风">2016尼伯特台风</a></li>
+                        <li><a href="#" data-value="2019利奇马台风">2019利奇马台风</a></li>
+                    </ul>
+                </div>
             </div>
-            <!-- 结束保存按钮-->
-            <div class="ct3_save">
-                结束保存
+        </section>
+
+        <!-- 卡片 2：时间区间与洪水摘要 -->
+        <section class="card ct2" aria-label="场次时间与摘要">
+            <div class="form-row">
+                <label class="form-label" for="startDate">开始时间：</label>
+                <div class="input-group date form_datetime" data-date-format="yyyy-mm-dd">
+                    <input id="startDate" class="field-control form-control" type="text" value="2005-08-05" readonly placeholder="请选择开始日期">
+                    <span class="input-group-addon" title="选择开始日期" aria-hidden="true">
+                        <span class="glyphicon-calendar">
+                            <svg class="icon-calendar" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="12" height="11" rx="2"></rect>
+                                <line x1="5" y1="1.5" x2="5" y2="4"></line>
+                                <line x1="11" y1="1.5" x2="11" y2="4"></line>
+                                <line x1="2" y1="6.5" x2="14" y2="6.5"></line>
+                            </svg>
+                        </span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <label class="form-label" for="endDate">结束时间：</label>
+                <div class="input-group date form_datetime" data-date-format="yyyy-mm-dd">
+                    <input id="endDate" class="field-control form-control" type="text" value="2005-08-07" readonly placeholder="请选择结束日期">
+                    <span class="input-group-addon" title="选择结束日期" aria-hidden="true">
+                        <span class="glyphicon-calendar">
+                            <svg class="icon-calendar" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="12" height="11" rx="2"></rect>
+                                <line x1="5" y1="1.5" x2="5" y2="4"></line>
+                                <line x1="11" y1="1.5" x2="11" y2="4"></line>
+                                <line x1="2" y1="6.5" x2="14" y2="6.5"></line>
+                            </svg>
+                        </span>
+                    </span>
+                </div>
+            </div>
+
+            <p id="dateError" class="form-error" role="alert" hidden></p>
+
+            <dl class="meta-summary">
+                <div class="meta-row">
+                    <dt>时长：</dt>
+                    <dd id="durationVal" class="tabular-num">48h</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>步长：</dt>
+                    <dd id="stepVal" class="tabular-num">8h</dd>
+                </div>
+                <div class="meta-row">
+                    <dt>说明：</dt>
+                    <dd id="descVal">降雨集中，土壤湿度大</dd>
+                </div>
+            </dl>
+        </section>
+
+        <!-- 卡片 3：模型常数 / 模拟计算操作区 -->
+        <section class="card ct3" aria-label="模型与计算操作">
+            <div class="ct3_tabBtn" role="tablist" aria-label="参数与模拟分类">
+                <button type="button" role="tab" id="tab-params" class="tab-btn is-active" data-tab="params" aria-selected="true" aria-controls="panel-params">模型常数</button>
+                <button type="button" role="tab" id="tab-sim" class="tab-btn" data-tab="sim" aria-selected="false" aria-controls="panel-sim">模拟计算</button>
+            </div>
+
+            <div class="ct3_body">
+                <div id="panel-params" class="ct3_content" role="tabpanel" aria-labelledby="tab-params">
+                    <div class="action-grid">
+                        <button type="button" class="action-chip is-active" data-action="初始变量">初始变量</button>
+                        <button type="button" class="action-chip" data-action="蒸散发参数">蒸散发参数</button>
+                        <button type="button" class="action-chip" data-action="产流参数">产流参数</button>
+                        <button type="button" class="action-chip" data-action="汇流参数">汇流参数</button>
+                        <button type="button" class="action-chip" data-action="流域特征">流域特征</button>
+                        <button type="button" class="action-chip" data-action="参数率定">参数率定</button>
+                    </div>
+                </div>
+
+                <div id="panel-sim" class="ct3_content" role="tabpanel" aria-labelledby="tab-sim" hidden>
+                    <div class="action-grid">
+                        <button type="button" class="action-chip is-active" data-action="查询洪水">查询洪水</button>
+                        <button type="button" class="action-chip" data-action="简报查询">简报查询</button>
+                        <button type="button" class="action-chip" data-action="相似洪水">相似洪水</button>
+                        <button type="button" class="action-chip" data-action="计算">计算</button>
+                        <button type="button" class="action-chip" data-action="全部洪水计算">全部洪水计算</button>
+                        <button type="button" class="action-chip" data-action="误差评估">误差评估</button>
+                    </div>
+                </div>
+
+                <p id="actionStatus" class="action-status">当前操作：模型常数 · 初始变量</p>
+
+                <div class="ct3_footer">
+                    <button type="button" id="saveBtn" class="ct3_save">结束保存</button>
+                </div>
+            </div>
+        </section>
+    </aside>
+
+    <!-- 右侧图表卡片 -->
+    <section class="card chart" aria-label="洪水计算结果图表">
+        <div class="chart-header">
+            <h2 class="chart_title">洪号场次洪水计算结果图</h2>
+            <ul class="explain" aria-label="图表图例（点击可切换显隐）">
+                <li>
+                    <button type="button" class="legend-item is-active" data-series="0" aria-pressed="true">
+                        <span class="legend-dot legend-realtime" aria-hidden="true"></span>
+                        <span>实时流量</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="legend-item is-active" data-series="1" aria-pressed="true">
+                        <span class="legend-dot legend-computed" aria-hidden="true"></span>
+                        <span>计算流量</span>
+                    </button>
+                </li>
+                <li>
+                    <button type="button" class="legend-item is-active" data-series="2" aria-pressed="true">
+                        <span class="legend-dot legend-rainfall" aria-hidden="true"></span>
+                        <span>降雨</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+
+        <div class="chart-canvas-wrap">
+            <canvas id="myChart" width="780" height="420" role="img" aria-label="实时流量、计算流量与降雨过程曲线图"></canvas>
+        </div>
+
+        <div class="chart_bottom">
+            <div class="kpi-item">
+                <span class="kpi-label">洪峰流量</span>
+                <strong class="kpi-value tabular-num"><span id="peakFlowVal">988</span> <small class="kpi-unit">m&sup3;/s</small></strong>
+            </div>
+            <div class="kpi-item">
+                <span class="kpi-label">峰现时间</span>
+                <strong id="peakTimeVal" class="kpi-value tabular-num">2005-08-06 08:00</strong>
             </div>
         </div>
-    </div>
-    <!-- 右侧表格部分-->
-    <div class="chart">
-        <!-- 标题-->
-        <p class="chart_title">洪号场次洪水计算结果图</p>
-        <!-- canvas图-->
-        <canvas id="myChart" width="780" height="420"></canvas>
-        <!-- 图表说明-->
-        <div class="explain">
+    </section>
+</main>
 
-                <p></p>
-                &nbsp;实时流量&nbsp;
+<!-- 非阻塞提示 -->
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-                <p></p>
-                &nbsp;计算流量&nbsp;
-
-                <p></p>
-                &nbsp;降雨&nbsp;
-
-
-        </div>
-        <!-- 说明-->
-        <p class="chart_bottom">洪峰：<span>988</span>立方米每秒&nbsp;&nbsp;峰线时间：<span>1985-01-01</span></p>
-    </div>
-</div>
-</body>
-</html>
-<script src="http://lib.sinaapp.com/js/jquery/3.1.0/jquery-3.1.0.min.js"></script>
-<script>!window.jQuery && document.write(unescape('%3Cscript src="js/jquery-3.1.0.min.js"%3E%3C/script%3E'))</script>
-<script src="js/bootstrap.min.js"></script>
-<!--时间选择器JS-->
-<script type="text/javascript" src="bootstrap-datetimepicker.min.js" charset="UTF-8"></script>
-<script type="text/javascript" src="bootstrap-datetimepicker.zh-CN.js" charset="UTF-8"></script>
+<script src="js/jquery-3.1.0.min.js"></script>
+<script src="bootstrap.min.js"></script>
+<script src="bootstrap-datetimepicker.min.js" charset="UTF-8"></script>
+<script src="bootstrap-datetimepicker.zh-CN.js" charset="UTF-8"></script>
 <script src="Chart.min.js"></script>
 <script src="index.js"></script>
+</body>
+</html>
